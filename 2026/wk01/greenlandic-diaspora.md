@@ -40,11 +40,11 @@ came into effect restricting marriages between the Inuit and Europeans
 (barring those of mixed ancestry). This attitude later gave way to
 assimilationist attitudes where the natives were expected to ‘become
 Danish’. This ranged from harmful steoretypes that ‘native men would
-offer their wives to the Europeans’ to [the systematic steralization of
-Greenlandic women](https://en.wikipedia.org/wiki/Spiral_case) as recent
-as the 1970’s. Even today, it’s not uncommon that we see the subversion
-of native identity in Greenland. As I wrote above, the natives of
-Greenland are related to the Inuit, but they are divided into
+offer their wives to the Europeans’ to [the systematic forced birth
+control of Greenlandic women](https://en.wikipedia.org/wiki/Spiral_case)
+as recent as the 1970’s. Even today, it’s not uncommon that we see the
+subversion of native identity in Greenland. As I wrote above, the
+natives of Greenland are related to the Inuit, but they are divided into
 sub-communities, the most prominent of which are the *Kalaallit* of West
 Greenland. And as a consequence of seggregation and assimilation, today
 many Greenlanders might speak Greenlandic but have mixed
@@ -2140,3 +2140,966 @@ See you next Tidy Tuesday ( provided I can commit :) )
 > writer’s block. There is some interesting research on `writing` and
 > `editting` being cognitively distinct processes, with that in mind
 > this is a human-and-AI-written and human-edited Tidy Tuesday post.
+
+## Bonus
+
+P.S. Bonus, below I have added additional translations of the map for
+publishing in additional languages.
+
+### English (Improved)
+
+``` r
+#LOCALIZED TEXT
+
+LOCAL_LINKTREE <- 'Linktree'
+LOCAL_SC <-'Source Code'
+LOCAL_TITLE <- "The Greenlandic Diaspora"
+LOCAL_SUB <- paste("Population Distribution of", scales::comma(global_pop_total), "Greenlanders (2025).")
+LOCAL_CAP <-  "By Ahmet Akkoç | TidyTuesday 2026-01-06 \nData Sources: Statsbank Greenland (2023, 2025), Dataforsyningen (2024), The Humanitarian Data Exchange (2023), Wikipedia (2026)"
+LOCAL_FILE <- "GL_DK_Pop_Map_Final_Refined_EN.png"
+```
+
+``` r
+# ==============================================================================
+# 1. SETUP INDIVIDUAL QR CODES
+# ==============================================================================
+
+create_qr_plot <- function(url, label) {
+  qr_matrix <- qrcode::qr_code(url)
+  qr_df <- expand.grid(x = 1:nrow(qr_matrix), y = ncol(qr_matrix):1)
+  qr_df$val <- as.vector(qr_matrix)
+  
+  ggplot(qr_df, aes(x, y, fill = val)) +
+    geom_tile() +
+    scale_fill_manual(values = c("TRUE" = "black", "FALSE" = "white")) +
+    coord_fixed() +
+    theme_void() +
+    labs(subtitle = label) +
+    theme(
+      legend.position = "none",
+      plot.background = element_rect(fill = "transparent", color = NA),
+      panel.background = element_rect(fill = "transparent", color = NA),
+      plot.subtitle = element_text(family = FONT_FAMILY, size = 9, 
+                                   hjust = 0.5, color = "black", 
+                                   margin = margin(t = 2)),
+      plot.margin = margin(0,0,0,0)
+    )
+}
+
+qr_linktree <- create_qr_plot("https://linktr.ee/ahmet.akkoc", LOCAL_LINKTREE)
+qr_source   <- create_qr_plot("https://github.com/madprogramer/tidytuesday/tree/main/2026/wk01", LOCAL_SC) 
+
+# ==============================================================================
+# 2. MAIN PLOT ASSEMBLY
+# ==============================================================================
+
+
+# --- GREENLAND (p1) ---
+p1 <- ggplot() +
+  geom_sf(data = gl_geo_pop, aes(fill = Greenlanders), color = "black") +
+  shared_fill_scale +
+  coord_sf(expand = FALSE, clip = "off") + 
+  base_theme_transparent +
+  
+  theme(
+    plot.margin = margin(0,0,0,0),
+    plot.title = element_text(family = FONT_FAMILY, size = COUNTRY_TITLE_SIZE, 
+                              hjust = 0.5, face = "bold", vjust = -1)
+  ) + 
+  
+  geom_label_repel(
+    data = gl_labels,
+    # trimws() removes any accidental spaces around the name
+    aes(x = X, y = Y, label = paste0(
+        trimws(name),
+        "\n", 
+        scales::comma(Greenlanders))),
+    size = LABEL_SIZE_CITY, 
+    family = FONT_FAMILY,
+    lineheight = 0.25, 
+    label.padding = unit(0.15, "lines"),
+    
+    min.segment.length = 0, 
+    box.padding = 0.5,
+    max.overlaps = Inf, 
+    fill = scales::alpha("white", 0.85)
+  ) +
+  
+  annotate("label", 
+    x = mean(c(bbox_gl["xmin"], bbox_gl["xmax"])), 
+    y = bbox_gl["ymin"], 
+    label = paste("Total:", scales::comma(gl_total_pop)),
+    vjust = 1, nudge_y = -30000, 
+    size = LABEL_SIZE_TOTAL, 
+    family = FONT_FAMILY, 
+    fontface = "bold", 
+    fill = scales::alpha("white", 0.9),
+    label.padding = unit(0.2, "lines") 
+  ) +
+  annotation_scale(
+    location = "br",         
+    width_hint = 0.3,          
+    style = "bar", 
+    height = unit(0.2, "cm"), 
+    bar_cols = c("black", "white"), 
+    text_family = FONT_FAMILY,
+    text_cex = 2.0,            
+    pad_x = unit(0.5, "cm"),   
+    pad_y = unit(0.5, "cm")    
+  ) +
+  ggtitle("Greenland")
+```
+
+    Warning in annotate("label", x = mean(c(bbox_gl["xmin"], bbox_gl["xmax"])), :
+    Ignoring unknown parameters: `nudge_y`
+
+``` r
+# --- DENMARK (p2) ---
+p2 <- ggplot() +
+  geom_sf(data = dk_geo_pop_filtered, aes(fill = Greenlanders), color = "black") +
+  shared_fill_scale +
+  coord_sf(expand = FALSE, clip = "off") + 
+  base_theme_transparent +
+  
+  theme(
+    plot.margin = margin(0,0,0,0),
+    plot.title = element_text(family = FONT_FAMILY, size = COUNTRY_TITLE_SIZE, 
+                              hjust = 0.5, face = "bold", vjust = -1)
+  ) + 
+
+  geom_label_repel(
+    data = dk_labels,
+    aes(x = X, y = Y,
+        label = paste0(gsub("København", "Copenhagen", trimws(name_gn_spell_spellofna_text)), 
+                       '\n',
+                        scales::comma(Greenlanders))),
+    size = LABEL_SIZE_CITY, 
+    family = FONT_FAMILY,
+    lineheight = 0.25,
+    label.padding = unit(0.15, "lines"),
+    
+    min.segment.length = 0, box.padding = 0.6,
+    point.padding = 0.3, max.overlaps = Inf, fill = scales::alpha("white", 0.85)
+  ) +
+
+  annotate("label", 
+    x = mean(c(bbox_dk["xmin"], bbox_dk["xmax"])), 
+    y = bbox_dk["ymin"], 
+    label = paste("Total:", scales::comma(dk_total_pop)),
+    vjust = 1, nudge_y = -30000, 
+    size = LABEL_SIZE_TOTAL, 
+    family = FONT_FAMILY, 
+    fontface = "bold", 
+    fill = scales::alpha("white", 0.9),
+    label.padding = unit(0.2, "lines")
+  ) +
+  annotation_scale(
+    location = "br",         
+    width_hint = 0.3,          
+    style = "bar", 
+    height = unit(0.2, "cm"), 
+    bar_cols = c("black", "white"), 
+    text_family = FONT_FAMILY,
+    text_cex = 2.0,            
+    pad_x = unit(0.5, "cm"),   
+    pad_y = unit(0.5, "cm")    
+  ) +
+  ggtitle("Denmark")
+```
+
+    Warning in annotate("label", x = mean(c(bbox_dk["xmin"], bbox_dk["xmax"])), :
+    Ignoring unknown parameters: `nudge_y`
+
+``` r
+p_rotw <- ggplot() +
+  coord_fixed(xlim = c(-1, 1), ylim = c(-1, 1)) +
+  geom_polygon(data = circle_coords, aes(x, y), fill = "white", color = "black") +
+  geom_text(aes(x = 0, y = 0, 
+                label = paste0("Rest of world:", "\n", scales::comma(rotw_pop_total)),"-t" ),
+            fontface = "bold", 
+            family = FONT_FAMILY,     # <--- Apply Font
+            size = LABEL_SIZE_ROTW,   # <--- Apply Size
+            lineheight = 0.25) +
+  theme_void() + 
+  base_theme_transparent
+```
+
+    Warning in geom_text(aes(x = 0, y = 0, label = paste0("Rest of world:", :
+    Ignoring unknown aesthetics:
+
+``` r
+combined <- (p1 + p_rotw + p2) + 
+  plot_layout(
+    ncol = 3, 
+    widths = c(1, 0.35, 1), 
+    guides = "collect"
+  ) +
+  plot_annotation(
+    title = LOCAL_TITLE,
+    subtitle = LOCAL_SUB,
+    caption = LOCAL_CAP,
+    theme = theme(
+      plot.background = element_rect(fill = "#e0f3f8", colour = NA),
+      plot.title = element_text(family = FONT_FAMILY, size = MAIN_TITLE_SIZE, face = "bold", hjust = 0.5, margin = margin(t=10, b=5)),
+      plot.subtitle = element_text(family = FONT_FAMILY, size = SUBTITLE_SIZE, hjust = 0.5, margin = margin(b = 10)),
+      plot.caption = element_text(family = FONT_FAMILY, size = 25, lineheight=0.35, color = "#000000", hjust = 0.5, margin = margin(t = 20)),
+      legend.position = "bottom",
+      legend.justification = "center",
+      legend.direction = "horizontal",
+      legend.text = element_text(family = FONT_FAMILY, size = 40),
+      legend.title = element_text(family = FONT_FAMILY, size = 50, face = "bold"),
+      legend.box.margin = margin(t = 20, b = 10),
+      legend.background = element_rect(fill = NA, colour = NA)
+    )
+  )
+
+# ==============================================================================
+# 3. MANUAL STACKING (TIGHTER GAP)
+# ==============================================================================
+
+# THE FIX: 
+# Reduced 'top' for the bottom QR from 0.20 to 0.17
+# Reduced 'top' for the Linktree QR from 0.40 to 0.33
+# This lowers the "ceiling" significantly.
+
+final_with_qr <- combined + 
+  
+  # --- QR 1: Source Code (Bottom) ---
+  inset_element(qr_source, 
+                left = 0.88,   
+                bottom = 0.01,  
+                right = 0.99,  
+                top = 0.17,     # Reduced height to close gap
+                align_to = 'full') +
+  
+  # --- QR 2: Linktree (Stacked Tighter) ---
+  inset_element(qr_linktree, 
+                left = 0.88,   
+                bottom = 0.17,  # Touching previous top
+                right = 0.99,   
+                top = 0.33,     # Much lower than before (was 0.40)
+                align_to = 'full')
+
+# --- SAVE ---
+ggsave(LOCAL_FILE, final_with_qr, width = 8, height = 5.5, dpi = 300)
+```
+
+    Scale on map varies by more than 10%, scale bar may be inaccurate
+
+### Türkçe
+
+Switch to European format from here on out.
+
+``` r
+library(scales)
+```
+
+
+    Attaching package: 'scales'
+
+    The following object is masked from 'package:purrr':
+
+        discard
+
+    The following object is masked from 'package:readr':
+
+        col_factor
+
+``` r
+euro_style <- label_number(big.mark = ".", decimal.mark = ",")
+
+
+scale_x_continuous <- function(...) ggplot2::scale_x_continuous(..., labels = euro_style)
+scale_y_continuous <- function(...) ggplot2::scale_y_continuous(..., labels = euro_style)
+euro_fmt <- scales::label_number(big.mark = ".", decimal.mark = ",", accuracy = 1)
+```
+
+``` r
+LOCAL_LINKTREE <- 'Linktree'
+LOCAL_SC <-'Kaynak Kodu'
+LOCAL_TITLE <- "Grönlandlı Diyasporası"
+LOCAL_SUB <- paste(euro_fmt(global_pop_total), "Grönlandlı'nın Nüfus Dağılımı (2025).")
+LOCAL_CAP <-  "Hazırlayan: Ahmet Akkoç | TidyTuesday 2026-01-06 \nVeri Kaynakları: Statsbank Greenland (2023, 2025), Dataforsyningen (2024), The Humanitarian Data Exchange (2023), Vikipedi (2026)"
+LOCAL_FILE <- "GL_DK_Pop_Map_Final_Refined_TR.png"
+```
+
+``` r
+shared_fill_scale <- scale_fill_gradientn(
+  colors = colorRampPalette(c(COLOR_gradient_low, COLOR_gradient_high))(200),
+  trans = "sqrt",
+  limits = c(0, 25000),
+  breaks = c(0, 1000, 5000, 10000, 25000),
+  labels = euro_fmt, 
+  na.value = "#e0e0e0",
+  name = "Grönlandlılar",
+  
+  guide = guide_colorbar(
+    direction = "horizontal",
+    title.position = "top",
+    title.hjust = 0.5,
+    barwidth = 15, 
+    barheight = 1.0, 
+    
+    label.theme = element_text(size = 20, family = FONT_FAMILY), 
+    title.theme = element_text(size = 30, family = FONT_FAMILY, face = "bold")
+  )
+)
+
+# --- GREENLAND (p1) ---
+p1 <- ggplot() +
+  geom_sf(data = gl_geo_pop, aes(fill = Greenlanders), color = "black") +
+  shared_fill_scale +
+  coord_sf(expand = FALSE, clip = "off") + 
+  base_theme_transparent +
+  
+  theme(
+    plot.margin = margin(0,0,0,0),
+    plot.title = element_text(family = FONT_FAMILY, size = COUNTRY_TITLE_SIZE, 
+                              hjust = 0.5, face = "bold", vjust = -1)
+  ) + 
+  
+  geom_label_repel(
+    data = gl_labels,
+    # trimws() removes any accidental spaces around the name
+    aes(x = X, y = Y, label = paste0(
+        trimws(name),
+        "\n", 
+        euro_fmt(Greenlanders))),
+    size = LABEL_SIZE_CITY, 
+    family = FONT_FAMILY,
+    lineheight = 0.25, 
+    label.padding = unit(0.15, "lines"),
+    
+    min.segment.length = 0, 
+    box.padding = 0.5,
+    max.overlaps = Inf, 
+    fill = scales::alpha("white", 0.85)
+  ) +
+  
+  annotate("label", 
+    x = mean(c(bbox_gl["xmin"], bbox_gl["xmax"])), 
+    y = bbox_gl["ymin"], 
+    label = paste("Toplam:", euro_fmt(gl_total_pop)),
+    vjust = 1, nudge_y = -30000, 
+    size = LABEL_SIZE_TOTAL, 
+    family = FONT_FAMILY, 
+    fontface = "bold", 
+    fill = scales::alpha("white", 0.9),
+    label.padding = unit(0.2, "lines") 
+  ) +
+  annotation_scale(
+    location = "br",         
+    width_hint = 0.3,          
+    style = "bar", 
+    height = unit(0.2, "cm"), 
+    bar_cols = c("black", "white"), 
+    text_family = FONT_FAMILY,
+    text_cex = 2.0,            
+    pad_x = unit(0.5, "cm"),   
+    pad_y = unit(0.5, "cm")    
+  ) +
+  ggtitle("Grönland")
+```
+
+    Warning in annotate("label", x = mean(c(bbox_gl["xmin"], bbox_gl["xmax"])), :
+    Ignoring unknown parameters: `nudge_y`
+
+``` r
+# --- DENMARK (p2) ---
+p2 <- ggplot() +
+  geom_sf(data = dk_geo_pop_filtered, aes(fill = Greenlanders), color = "black") +
+  shared_fill_scale +
+  coord_sf(expand = FALSE, clip = "off") + 
+  base_theme_transparent +
+  
+  theme(
+    plot.margin = margin(0,0,0,0),
+    plot.title = element_text(family = FONT_FAMILY, size = COUNTRY_TITLE_SIZE, 
+                              hjust = 0.5, face = "bold", vjust = -1)
+  ) + 
+
+  geom_label_repel(
+    data = dk_labels,
+    aes(x = X, y = Y,
+        label = paste0(gsub("København", "Kopenhag", trimws(name_gn_spell_spellofna_text)), 
+                       '\n',
+                        euro_fmt(Greenlanders))),
+    size = LABEL_SIZE_CITY, 
+    family = FONT_FAMILY,
+    lineheight = 0.25,
+    label.padding = unit(0.15, "lines"),
+    
+    min.segment.length = 0, box.padding = 0.6,
+    point.padding = 0.3, max.overlaps = Inf, fill = scales::alpha("white", 0.85)
+  ) +
+
+  annotate("label", 
+    x = mean(c(bbox_dk["xmin"], bbox_dk["xmax"])), 
+    y = bbox_dk["ymin"], 
+    label = paste("Toplam:", euro_fmt(dk_total_pop)),
+    vjust = 1, nudge_y = -30000, 
+    size = LABEL_SIZE_TOTAL, 
+    family = FONT_FAMILY, 
+    fontface = "bold", 
+    fill = scales::alpha("white", 0.9),
+    label.padding = unit(0.2, "lines")
+  ) +
+  annotation_scale(
+    location = "br",         
+    width_hint = 0.3,          
+    style = "bar", 
+    height = unit(0.2, "cm"), 
+    bar_cols = c("black", "white"), 
+    text_family = FONT_FAMILY,
+    text_cex = 2.0,            
+    pad_x = unit(0.5, "cm"),   
+    pad_y = unit(0.5, "cm")    
+  ) +
+  ggtitle("Danimarka")
+```
+
+    Warning in annotate("label", x = mean(c(bbox_dk["xmin"], bbox_dk["xmax"])), :
+    Ignoring unknown parameters: `nudge_y`
+
+``` r
+p_rotw <- ggplot() +
+  coord_fixed(xlim = c(-1, 1), ylim = c(-1, 1)) +
+  geom_polygon(data = circle_coords, aes(x, y), fill = "white", color = "black") +
+  geom_text(aes(x = 0, y = 0, 
+                label = paste0("Dünya'nın Kalanı", "\n", euro_fmt(rotw_pop_total))),
+            fontface = "bold", 
+            family = FONT_FAMILY,     # <--- Apply Font
+            size = LABEL_SIZE_ROTW,   # <--- Apply Size
+            lineheight = 0.25) +
+  theme_void() + 
+  base_theme_transparent
+
+qr_linktree <- create_qr_plot("https://linktr.ee/ahmet.akkoc", LOCAL_LINKTREE)
+qr_source   <- create_qr_plot("https://github.com/madprogramer/tidytuesday/tree/main/2026/wk01", LOCAL_SC) 
+
+# ==============================================================================
+# 2. MAIN PLOT ASSEMBLY
+# ==============================================================================
+
+combined <- (p1 + p_rotw + p2) + 
+  plot_layout(
+    ncol = 3, 
+    widths = c(1, 0.35, 1), 
+    guides = "collect"
+  ) +
+  plot_annotation(
+    title = LOCAL_TITLE,
+    subtitle = LOCAL_SUB,
+    caption = LOCAL_CAP,
+    theme = theme(
+      plot.background = element_rect(fill = "#e0f3f8", colour = NA),
+      plot.title = element_text(family = FONT_FAMILY, size = MAIN_TITLE_SIZE, face = "bold", hjust = 0.5, margin = margin(t=10, b=5)),
+      plot.subtitle = element_text(family = FONT_FAMILY, size = SUBTITLE_SIZE, hjust = 0.5, margin = margin(b = 10)),
+      plot.caption = element_text(family = FONT_FAMILY, size = 25, lineheight=0.35, color = "#000000", hjust = 0.5, margin = margin(t = 20)),
+      legend.position = "bottom",
+      legend.justification = "center",
+      legend.direction = "horizontal",
+      legend.text = element_text(family = FONT_FAMILY, size = 40),
+      legend.title = element_text(family = FONT_FAMILY, size = 50, face = "bold"),
+      legend.box.margin = margin(t = 20, b = 10),
+      legend.background = element_rect(fill = NA, colour = NA)
+    )
+  )
+
+# ==============================================================================
+# 3. MANUAL STACKING (TIGHTER GAP)
+# ==============================================================================
+
+# THE FIX: 
+# Reduced 'top' for the bottom QR from 0.20 to 0.17
+# Reduced 'top' for the Linktree QR from 0.40 to 0.33
+# This lowers the "ceiling" significantly.
+
+final_with_qr <- combined + 
+  
+  # --- QR 1: Source Code (Bottom) ---
+  inset_element(qr_source, 
+                left = 0.88,   
+                bottom = 0.01,  
+                right = 0.99,  
+                top = 0.17,     # Reduced height to close gap
+                align_to = 'full') +
+  
+  # --- QR 2: Linktree (Stacked Tighter) ---
+  inset_element(qr_linktree, 
+                left = 0.88,   
+                bottom = 0.17,  # Touching previous top
+                right = 0.99,   
+                top = 0.33,     # Much lower than before (was 0.40)
+                align_to = 'full')
+
+# --- SAVE ---
+ggsave(LOCAL_FILE, final_with_qr, width = 8, height = 5.5, dpi = 300)
+```
+
+    Scale on map varies by more than 10%, scale bar may be inaccurate
+
+### Dansk
+
+``` r
+LOCAL_LINKTREE <- 'Linktree'
+LOCAL_SC <-'Kildekode'
+LOCAL_TITLE <- "Den Grønlandske Diaspora"
+LOCAL_SUB <- paste("Befolkningsfordeling af", euro_fmt(global_pop_total), "Grønlændere (2025).")
+LOCAL_CAP <-  "Af Ahmet Akkoç | TidyTuesday 2026-01-06 \nDatakilder: Statsbank Greenland (2023, 2025), Dataforsyningen (2024), The Humanitarian Data Exchange (2023), Wikipedia (2026)"
+LOCAL_FILE <- "GL_DK_Pop_Map_Final_Refined_DK.png"
+```
+
+``` r
+shared_fill_scale <- scale_fill_gradientn(
+  colors = colorRampPalette(c(COLOR_gradient_low, COLOR_gradient_high))(200),
+  trans = "sqrt",
+  limits = c(0, 25000),
+  breaks = c(0, 1000, 5000, 10000, 25000),
+  labels = euro_fmt, 
+  na.value = "#e0e0e0",
+  name = "Grønlændere",
+  
+  guide = guide_colorbar(
+    direction = "horizontal",
+    title.position = "top",
+    title.hjust = 0.5,
+    barwidth = 15, 
+    barheight = 1.0, 
+    
+    label.theme = element_text(size = 20, family = FONT_FAMILY), 
+    title.theme = element_text(size = 30, family = FONT_FAMILY, face = "bold")
+  )
+)
+
+# --- GREENLAND (p1) ---
+p1 <- ggplot() +
+  geom_sf(data = gl_geo_pop, aes(fill = Greenlanders), color = "black") +
+  shared_fill_scale +
+  coord_sf(expand = FALSE, clip = "off") + 
+  base_theme_transparent +
+  
+  theme(
+    plot.margin = margin(0,0,0,0),
+    plot.title = element_text(family = FONT_FAMILY, size = COUNTRY_TITLE_SIZE, 
+                              hjust = 0.5, face = "bold", vjust = -1)
+  ) + 
+  
+  geom_label_repel(
+    data = gl_labels,
+    # trimws() removes any accidental spaces around the name
+    aes(x = X, y = Y, label = paste0(
+        trimws(name),
+        "\n", 
+        euro_fmt(Greenlanders))),
+    size = LABEL_SIZE_CITY, 
+    family = FONT_FAMILY,
+    lineheight = 0.25, 
+    label.padding = unit(0.15, "lines"),
+    
+    min.segment.length = 0, 
+    box.padding = 0.5,
+    max.overlaps = Inf, 
+    fill = scales::alpha("white", 0.85)
+  ) +
+  
+  annotate("label", 
+    x = mean(c(bbox_gl["xmin"], bbox_gl["xmax"])), 
+    y = bbox_gl["ymin"], 
+    label = paste("I alt:", euro_fmt(gl_total_pop)),
+    vjust = 1, nudge_y = -30000, 
+    size = LABEL_SIZE_TOTAL, 
+    family = FONT_FAMILY, 
+    fontface = "bold", 
+    fill = scales::alpha("white", 0.9),
+    label.padding = unit(0.2, "lines") 
+  ) +
+  annotation_scale(
+    location = "br",         
+    width_hint = 0.3,          
+    style = "bar", 
+    height = unit(0.2, "cm"), 
+    bar_cols = c("black", "white"), 
+    text_family = FONT_FAMILY,
+    text_cex = 2.0,            
+    pad_x = unit(0.5, "cm"),   
+    pad_y = unit(0.5, "cm")    
+  ) +
+  ggtitle("Grønland")
+```
+
+    Warning in annotate("label", x = mean(c(bbox_gl["xmin"], bbox_gl["xmax"])), :
+    Ignoring unknown parameters: `nudge_y`
+
+``` r
+# --- DENMARK (p2) ---
+p2 <- ggplot() +
+  geom_sf(data = dk_geo_pop_filtered, aes(fill = Greenlanders), color = "black") +
+  shared_fill_scale +
+  coord_sf(expand = FALSE, clip = "off") + 
+  base_theme_transparent +
+  
+  theme(
+    plot.margin = margin(0,0,0,0),
+    plot.title = element_text(family = FONT_FAMILY, size = COUNTRY_TITLE_SIZE, 
+                              hjust = 0.5, face = "bold", vjust = -1)
+  ) + 
+
+  geom_label_repel(
+    data = dk_labels,
+    aes(x = X, y = Y,
+        label = paste0(trimws(name_gn_spell_spellofna_text), 
+                       '\n',
+                        euro_fmt(Greenlanders))),
+    size = LABEL_SIZE_CITY, 
+    family = FONT_FAMILY,
+    lineheight = 0.25,
+    label.padding = unit(0.15, "lines"),
+    
+    min.segment.length = 0, box.padding = 0.6,
+    point.padding = 0.3, max.overlaps = Inf, fill = scales::alpha("white", 0.85)
+  ) +
+
+  annotate("label", 
+    x = mean(c(bbox_dk["xmin"], bbox_dk["xmax"])), 
+    y = bbox_dk["ymin"], 
+    label = paste("I alt:", euro_fmt(dk_total_pop)),
+    vjust = 1, nudge_y = -30000, 
+    size = LABEL_SIZE_TOTAL, 
+    family = FONT_FAMILY, 
+    fontface = "bold", 
+    fill = scales::alpha("white", 0.9),
+    label.padding = unit(0.2, "lines")
+  ) +
+  annotation_scale(
+    location = "br",         
+    width_hint = 0.3,          
+    style = "bar", 
+    height = unit(0.2, "cm"), 
+    bar_cols = c("black", "white"), 
+    text_family = FONT_FAMILY,
+    text_cex = 2.0,            
+    pad_x = unit(0.5, "cm"),   
+    pad_y = unit(0.5, "cm")    
+  ) +
+  ggtitle("Danmark")
+```
+
+    Warning in annotate("label", x = mean(c(bbox_dk["xmin"], bbox_dk["xmax"])), :
+    Ignoring unknown parameters: `nudge_y`
+
+``` r
+p_rotw <- ggplot() +
+  coord_fixed(xlim = c(-1, 1), ylim = c(-1, 1)) +
+  geom_polygon(data = circle_coords, aes(x, y), fill = "white", color = "black") +
+  geom_text(aes(x = 0, y = 0, 
+                label = paste0("Resten af verden", "\n", euro_fmt(rotw_pop_total))),
+            fontface = "bold", 
+            family = FONT_FAMILY,     # <--- Apply Font
+            size = LABEL_SIZE_ROTW,   # <--- Apply Size
+            lineheight = 0.25) +
+  theme_void() + 
+  base_theme_transparent
+
+qr_linktree <- create_qr_plot("https://linktr.ee/ahmet.akkoc", LOCAL_LINKTREE)
+qr_source   <- create_qr_plot("https://github.com/madprogramer/tidytuesday/tree/main/2026/wk01", LOCAL_SC) 
+
+# ==============================================================================
+# 2. MAIN PLOT ASSEMBLY
+# ==============================================================================
+
+combined <- (p1 + p_rotw + p2) + 
+  plot_layout(
+    ncol = 3, 
+    widths = c(1, 0.35, 1), 
+    guides = "collect"
+  ) +
+  plot_annotation(
+    title = LOCAL_TITLE,
+    subtitle = LOCAL_SUB,
+    caption = LOCAL_CAP,
+    theme = theme(
+      plot.background = element_rect(fill = "#e0f3f8", colour = NA),
+      plot.title = element_text(family = FONT_FAMILY, size = MAIN_TITLE_SIZE, face = "bold", hjust = 0.5, margin = margin(t=10, b=5)),
+      plot.subtitle = element_text(family = FONT_FAMILY, size = SUBTITLE_SIZE, hjust = 0.5, margin = margin(b = 10)),
+      plot.caption = element_text(family = FONT_FAMILY, size = 25, lineheight=0.35, color = "#000000", hjust = 0.5, margin = margin(t = 20)),
+      legend.position = "bottom",
+      legend.justification = "center",
+      legend.direction = "horizontal",
+      legend.text = element_text(family = FONT_FAMILY, size = 40),
+      legend.title = element_text(family = FONT_FAMILY, size = 50, face = "bold"),
+      legend.box.margin = margin(t = 20, b = 10),
+      legend.background = element_rect(fill = NA, colour = NA)
+    )
+  )
+
+# ==============================================================================
+# 3. MANUAL STACKING (TIGHTER GAP)
+# ==============================================================================
+
+# THE FIX: 
+# Reduced 'top' for the bottom QR from 0.20 to 0.17
+# Reduced 'top' for the Linktree QR from 0.40 to 0.33
+# This lowers the "ceiling" significantly.
+
+final_with_qr <- combined + 
+  
+  # --- QR 1: Source Code (Bottom) ---
+  inset_element(qr_source, 
+                left = 0.88,   
+                bottom = 0.01,  
+                right = 0.99,  
+                top = 0.17,     # Reduced height to close gap
+                align_to = 'full') +
+  
+  # --- QR 2: Linktree (Stacked Tighter) ---
+  inset_element(qr_linktree, 
+                left = 0.88,   
+                bottom = 0.17,  # Touching previous top
+                right = 0.99,   
+                top = 0.33,     # Much lower than before (was 0.40)
+                align_to = 'full')
+
+# --- SAVE ---
+ggsave(LOCAL_FILE, final_with_qr, width = 8, height = 5.5, dpi = 300)
+```
+
+    Scale on map varies by more than 10%, scale bar may be inaccurate
+
+### Kalaallisut
+
+``` r
+LOCAL_LINKTREE <- 'Linktree'
+LOCAL_SC <- 'Source Code'
+LOCAL_TITLE <- "Kalaallit Siammarsimasut"
+LOCAL_SUB <- paste0(
+  "Kalaallit Nunaata inuisa ", 
+  euro_fmt(global_pop_total), 
+  "-it (2025) agguataarnerat."
+)
+
+LOCAL_CAP <- "Suliaqartoq: Ahmet Akkoç | TidyTuesday 2026-01-06 \nPaasissutissat: Kisitsisaataasivik (2023, 2025), Dataforsyningen (2024), The Humanitarian Data Exchange (2023), Wikipedia (2026)"
+
+LOCAL_FILE <- "GL_DK_Pop_Map_Final_Refined_KAL.png"
+```
+
+``` r
+shared_fill_scale <- scale_fill_gradientn(
+  colors = colorRampPalette(c(COLOR_gradient_low, COLOR_gradient_high))(200),
+  trans = "sqrt",
+  limits = c(0, 25000),
+  breaks = c(0, 1000, 5000, 10000, 25000),
+  labels = euro_fmt, 
+  na.value = "#e0e0e0",
+  name = "Innuttaasut",
+  
+  guide = guide_colorbar(
+    direction = "horizontal",
+    title.position = "top",
+    title.hjust = 0.5,
+    barwidth = 15, 
+    barheight = 1.0, 
+    
+    label.theme = element_text(size = 20, family = FONT_FAMILY), 
+    title.theme = element_text(size = 30, family = FONT_FAMILY, face = "bold")
+  )
+)
+
+# --- GREENLAND (p1) ---
+p1 <- ggplot() +
+  geom_sf(data = gl_geo_pop, aes(fill = Greenlanders), color = "black") +
+  shared_fill_scale +
+  coord_sf(expand = FALSE, clip = "off") + 
+  base_theme_transparent +
+  
+  theme(
+    plot.margin = margin(0,0,0,0),
+    plot.title = element_text(family = FONT_FAMILY, size = COUNTRY_TITLE_SIZE, 
+                              hjust = 0.5, face = "bold", vjust = -1)
+  ) + 
+  
+  geom_label_repel(
+    data = gl_labels,
+    # trimws() removes any accidental spaces around the name
+    aes(x = X, y = Y, label = paste0(
+        trimws(name),
+        "\n", 
+        euro_fmt(Greenlanders))),
+    size = LABEL_SIZE_CITY, 
+    family = FONT_FAMILY,
+    lineheight = 0.25, 
+    label.padding = unit(0.15, "lines"),
+    
+    min.segment.length = 0, 
+    box.padding = 0.5,
+    max.overlaps = Inf, 
+    fill = scales::alpha("white", 0.85)
+  ) +
+  
+  annotate("label", 
+    x = mean(c(bbox_gl["xmin"], bbox_gl["xmax"])), 
+    y = bbox_gl["ymin"], 
+    label = paste0("Katillugit: ", euro_fmt(gl_total_pop),'-t'),
+    vjust = 1, nudge_y = -30000, 
+    size = LABEL_SIZE_TOTAL, 
+    family = FONT_FAMILY, 
+    fontface = "bold", 
+    fill = scales::alpha("white", 0.9),
+    label.padding = unit(0.2, "lines") 
+  ) +
+  annotation_scale(
+    location = "br",         
+    width_hint = 0.3,          
+    style = "bar", 
+    height = unit(0.2, "cm"), 
+    bar_cols = c("black", "white"), 
+    text_family = FONT_FAMILY,
+    text_cex = 2.0,            
+    pad_x = unit(0.5, "cm"),   
+    pad_y = unit(0.5, "cm")    
+  ) +
+  ggtitle("Kalaallit Nunaat")
+```
+
+    Warning in annotate("label", x = mean(c(bbox_gl["xmin"], bbox_gl["xmax"])), :
+    Ignoring unknown parameters: `nudge_y`
+
+``` r
+# --- DENMARK (p2) ---
+p2 <- ggplot() +
+  geom_sf(data = dk_geo_pop_filtered, aes(fill = Greenlanders), color = "black") +
+  shared_fill_scale +
+  coord_sf(expand = FALSE, clip = "off") + 
+  base_theme_transparent +
+  
+  theme(
+    plot.margin = margin(0,0,0,0),
+    plot.title = element_text(family = FONT_FAMILY, size = COUNTRY_TITLE_SIZE, 
+                              hjust = 0.5, face = "bold", vjust = -1)
+  ) + 
+
+  geom_label_repel(
+    data = dk_labels,
+    aes(x = X, y = Y,
+        label = paste0( trimws(name_gn_spell_spellofna_text), 
+                       '\n',
+                        euro_fmt(Greenlanders))),
+    size = LABEL_SIZE_CITY, 
+    family = FONT_FAMILY,
+    lineheight = 0.25,
+    label.padding = unit(0.15, "lines"),
+    
+    min.segment.length = 0, box.padding = 0.6,
+    point.padding = 0.3, max.overlaps = Inf, fill = scales::alpha("white", 0.85)
+  ) +
+
+  annotate("label", 
+    x = mean(c(bbox_dk["xmin"], bbox_dk["xmax"])), 
+    y = bbox_dk["ymin"], 
+    label = paste0("Katillugit: ", euro_fmt(gl_total_pop),'-t'),
+    vjust = 1, nudge_y = -30000, 
+    size = LABEL_SIZE_TOTAL, 
+    family = FONT_FAMILY, 
+    fontface = "bold", 
+    fill = scales::alpha("white", 0.9),
+    label.padding = unit(0.2, "lines")
+  ) +
+  annotation_scale(
+    location = "br",         
+    width_hint = 0.3,          
+    style = "bar", 
+    height = unit(0.2, "cm"), 
+    bar_cols = c("black", "white"), 
+    text_family = FONT_FAMILY,
+    text_cex = 2.0,            
+    pad_x = unit(0.5, "cm"),   
+    pad_y = unit(0.5, "cm")    
+  ) +
+  ggtitle("Danmarki")
+```
+
+    Warning in annotate("label", x = mean(c(bbox_dk["xmin"], bbox_dk["xmax"])), :
+    Ignoring unknown parameters: `nudge_y`
+
+``` r
+p_rotw <- ggplot() +
+  coord_fixed(xlim = c(-1, 1), ylim = c(-1, 1)) +
+  geom_polygon(data = circle_coords, aes(x* 1.1, y* 1.1), fill = "white", color = "black") +
+  geom_text(aes(x = 0, y = 0, 
+                label = paste0("Nunarsuup\nsinnera:", "\n", euro_fmt(rotw_pop_total)),"-t" ),
+            fontface = "bold", 
+            family = FONT_FAMILY,     # <--- Apply Font
+            size = LABEL_SIZE_ROTW,   # <--- Apply Size
+            lineheight = 0.25) +
+  theme_void() + 
+  base_theme_transparent
+```
+
+    Warning in geom_text(aes(x = 0, y = 0, label = paste0("Nunarsuup\nsinnera:", :
+    Ignoring unknown aesthetics:
+
+``` r
+qr_linktree <- create_qr_plot("https://linktr.ee/ahmet.akkoc", LOCAL_LINKTREE)
+qr_source   <- create_qr_plot("https://github.com/madprogramer/tidytuesday/tree/main/2026/wk01", LOCAL_SC) 
+
+# ==============================================================================
+# 2. MAIN PLOT ASSEMBLY
+# ==============================================================================
+
+combined <- (p1 + p_rotw + p2) + 
+  plot_layout(
+    ncol = 3, 
+    widths = c(1, 0.35, 1), 
+    guides = "collect"
+  ) +
+  plot_annotation(
+    title = LOCAL_TITLE,
+    subtitle = LOCAL_SUB,
+    caption = LOCAL_CAP,
+    theme = theme(
+      plot.background = element_rect(fill = "#e0f3f8", colour = NA),
+      plot.title = element_text(family = FONT_FAMILY, size = MAIN_TITLE_SIZE, face = "bold", hjust = 0.5, margin = margin(t=10, b=5)),
+      plot.subtitle = element_text(family = FONT_FAMILY, size = SUBTITLE_SIZE, hjust = 0.5, margin = margin(b = 10)),
+      plot.caption = element_text(family = FONT_FAMILY, size = 25, lineheight=0.35, color = "#000000", hjust = 0.5, margin = margin(t = 20)),
+      legend.position = "bottom",
+      legend.justification = "center",
+      legend.direction = "horizontal",
+      legend.text = element_text(family = FONT_FAMILY, size = 40),
+      legend.title = element_text(family = FONT_FAMILY, size = 50, face = "bold"),
+      legend.box.margin = margin(t = 20, b = 10),
+      legend.background = element_rect(fill = NA, colour = NA)
+    )
+  )
+
+# ==============================================================================
+# 3. MANUAL STACKING (TIGHTER GAP)
+# ==============================================================================
+
+# THE FIX: 
+# Reduced 'top' for the bottom QR from 0.20 to 0.17
+# Reduced 'top' for the Linktree QR from 0.40 to 0.33
+# This lowers the "ceiling" significantly.
+
+final_with_qr <- combined + 
+  
+  # --- QR 1: Source Code (Bottom) ---
+  inset_element(qr_source, 
+                left = 0.88,   
+                bottom = 0.01,  
+                right = 0.99,  
+                top = 0.17,     # Reduced height to close gap
+                align_to = 'full') +
+  
+  # --- QR 2: Linktree (Stacked Tighter) ---
+  inset_element(qr_linktree, 
+                left = 0.88,   
+                bottom = 0.17,  # Touching previous top
+                right = 0.99,   
+                top = 0.33,     # Much lower than before (was 0.40)
+                align_to = 'full')
+
+# --- SAVE ---
+ggsave(LOCAL_FILE, final_with_qr, width = 8, height = 5.5, dpi = 300)
+```
+
+    Scale on map varies by more than 10%, scale bar may be inaccurate
